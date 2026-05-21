@@ -1,0 +1,326 @@
+[
+  {
+    "id": 1778832501938,
+    "nom": "Burletta",
+    "cat": "ARMES",
+    "requis": 1,
+    "img": "assets/images/buletta.png",
+    "actuel": 9,
+    "actif": true
+  },
+  {
+    "id": 1778832432288,
+    "nom": "IL Toro",
+    "cat": "ARMES",
+    "requis": 1,
+    "img": "assets/images/iltoro.png",
+    "actuel": 2,
+    "actif": true
+  },
+  {
+    "id": 1778825999081,
+    "nom": "Enclume",
+    "cat": "ARMES",
+    "img": "assets/images/enclume.png",
+    "actuel": 5,
+    "requis": 1,
+    "actif": true
+  },
+  {
+    "id": 1778825361717,
+    "nom": "Renegat",
+    "cat": "ARMES",
+    "img": "assets/images/renegat.png",
+    "actuel": 3,
+    "requis": 1,
+    "actif": true
+  },
+  {
+    "id": 1778831454934,
+    "nom": "Grille pain",
+    "cat": "OBJETS",
+    "requis": 3,
+    "img": "assets/images/grillepain.png",
+    "actuel": 4,
+    "actif": false
+  },
+  {
+    "id": 1778831184601,
+    "nom": "Antiseptique",
+    "cat": "OBJETS",
+    "img": "assets/images/Antiseptique.png",
+    "requis": 8,
+    "actuel": 8,
+    "actif": false
+  },
+  {
+    "id": 1778832403639,
+    "nom": "Vulcano",
+    "cat": "ARMES",
+    "requis": 1,
+    "img": "assets/images/vulcano.png",
+    "actuel": 2,
+    "actif": true
+  },
+  {
+    "id": 1778832477214,
+    "nom": "Venator",
+    "cat": "ARMES",
+    "requis": 1,
+    "img": "assets/images/venator.png",
+    "actuel": 2,
+    "actif": true
+  },
+  {
+    "id": 1778832535080,
+    "nom": "Fondoire",
+    "cat": "ARMES",
+    "requis": 1,
+    "img": "assets/images/fondoire.png",
+    "actuel": 3,
+    "actif": true
+  },
+  {
+    "id": 1778831735246,
+    "nom": "Unité de bondisseur",
+    "cat": "OBJETS",
+    "requis": 4,
+    "img": "assets/images/uib.png",
+    "actuel": 3,
+    "actif": true
+  },
+  {
+    "id": 1778838062510,
+    "nom": "Composants electroniques",
+    "cat": "OBJETS",
+    "requis": 20,
+    "img": "assets/images/composants electronique.png",
+    "actuel": 16,
+    "actif": true
+  },
+  {
+    "id": 1778831715327,
+    "nom": "Carte mère grillée",
+    "cat": "OBJETS",
+    "requis": 3,
+    "img": "assets/images/carte meregrillee.png",
+    "actuel": 3,
+    "actif": false
+  },
+  {
+    "id": 1778831770988,
+    "nom": "Réacifs de laboratoire",
+    "cat": "OBJETS",
+    "requis": 3,
+    "img": "assets/images/reactifelabo.png",
+    "actuel": 3,
+    "actif": false
+  },
+  {
+    "id": 1778831798071,
+    "nom": "Batterie industrielle",
+    "cat": "OBJETS",
+    "requis": 3,
+    "img": "assets/images/batterie indu.png",
+    "actuel": 6,
+    "actif": false
+  },
+  {
+    "id": 1778832792400,
+    "nom": "Cables",
+    "cat": "OBJETS",
+    "requis": 25,
+    "img": "assets/images/cables.png",
+    "actuel": 14,
+    "actif": false
+  },
+  {
+    "id": 1778831820813,
+    "nom": "Cellule de bastion",
+    "cat": "OBJETS",
+    "requis": 6,
+    "img": "assets/images/cellulebastion.png",
+    "actuel": 9,
+    "actif": false
+  },
+  {
+    "id": 1778835967760,
+    "nom": "Tissu Résistant",
+    "cat": "OBJETS",
+    "requis": 35,
+    "img": "assets/images/tissu resistant.png",
+    "actuel": 24,
+    "actif": true
+  },
+  {
+    "id": 1778826214707,
+    "nom": "Coffre de Guetteur",
+    "cat": "OBJETS",
+    "img": "assets/images/Coffre de Guetteur.png",
+    "requis": 5,
+    "actuel": 1,
+    "actif": false
+  },
+  {
+    "id": "kills-global",
+    "nom": "Kills",
+    "cat": "OBJETS",
+    "img": "assets/images/kills.png",
+    "actuel": 0,
+    "requis": 4,
+    "actif": false
+  },
+  {
+    "id": 1778831575196,
+    "nom": "Noyau de tir de sentinelle",
+    "cat": "OBJETS",
+    "requis": 4,
+    "img": "assets/images/noyausentinel.png",
+    "actuel": 3,
+    "actif": true
+  },
+  {
+    "id": 1778831754465,
+    "nom": "Pilote d'artificier",
+    "cat": "OBJETS",
+    "requis": 3,
+    "img": "assets/images/piloteartificier.png",
+    "actuel": 2,
+    "actif": false
+  },
+  {
+    "id": 1778843184013,
+    "nom": "Cablage ARC",
+    "cat": "OBJETS",
+    "requis": 4,
+    "img": "assets/images/placeholder.png",
+    "actuel": 0,
+    "actif": false
+  },
+  {
+    "id": 1778845858222,
+    "nom": "Composants electroniques avancés",
+    "cat": "OBJETS",
+    "requis": 5,
+    "img": "assets/images/composantEA.png",
+    "actuel": 9,
+    "actif": false
+  },
+  {
+    "id": 1778846072765,
+    "nom": "Sutureur",
+    "cat": "ARMES",
+    "requis": 1,
+    "img": "assets/images/sutureur.png",
+    "actuel": 1,
+    "actif": true
+  },
+  {
+    "id": 1778846088792,
+    "nom": "Crotale",
+    "cat": "ARMES",
+    "requis": 2,
+    "img": "assets/images/crotale.png",
+    "actuel": 2,
+    "actif": true
+  },
+  {
+    "id": 1778846304737,
+    "nom": "Engrenage rouillé",
+    "cat": "OBJETS",
+    "requis": 3,
+    "img": "assets/images/engrenageRouille.png",
+    "actuel": 2,
+    "actif": false
+  },
+  {
+    "id": 1778848927050,
+    "nom": "Serpentin de refroidissement",
+    "cat": "OBJETS",
+    "requis": 1,
+    "img": "assets/images/serpentin de refroidissement.png",
+    "actuel": 0,
+    "actif": false
+  },
+  {
+    "id": 1778849091057,
+    "nom": "Moteur",
+    "cat": "OBJETS",
+    "requis": 3,
+    "img": "assets/images/moteur.png",
+    "actuel": 2,
+    "actif": true
+  },
+  {
+    "id": 1778849207887,
+    "nom": "Cellule de Bombardier",
+    "cat": "OBJETS",
+    "requis": 6,
+    "img": "assets/images/cellulebombardier.png",
+    "actuel": 1,
+    "actif": true
+  },
+  {
+    "id": 1778851143397,
+    "nom": "Trousse de secoure FPR",
+    "cat": "OBJETS",
+    "requis": 3,
+    "img": "assets/images/trousse ferme par rouille.png",
+    "actuel": 1,
+    "actif": true
+  },
+  {
+    "id": 1778917581548,
+    "nom": "Balbuzard",
+    "cat": "ARMES",
+    "requis": 1,
+    "img": "assets/images/balbuzare.png",
+    "actuel": 2,
+    "actif": true
+  },
+  {
+    "id": 1778922201838,
+    "nom": "Torrente",
+    "cat": "ARMES",
+    "requis": 1,
+    "img": "assets/images/torrente.png",
+    "actuel": 1,
+    "actif": true
+  },
+  {
+    "id": 1778926955391,
+    "nom": "Cablage ARC",
+    "cat": "OBJETS",
+    "requis": 10,
+    "img": "assets/images/cablagearc.png",
+    "actuel": 8,
+    "actif": true
+  },
+  {
+    "id": 1779015534535,
+    "nom": "Composants Mécaniques",
+    "cat": "OBJETS",
+    "requis": 20,
+    "img": "assets/images/compomecanique.png",
+    "actuel": 3,
+    "actif": true
+  },
+  {
+    "id": 1779019432827,
+    "nom": "Arpege",
+    "cat": "ARMES",
+    "requis": 1,
+    "img": "assets/images/arpege.png",
+    "actuel": 0,
+    "actif": true
+  },
+  {
+    "id": 1779178262852,
+    "nom": "brise-fuselage",
+    "cat": "ARMES",
+    "requis": 1,
+    "img": "assets/images/brisefuselage.png",
+    "actuel": 1,
+    "actif": true
+  }
+]

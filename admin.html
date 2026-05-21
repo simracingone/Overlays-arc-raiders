@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>ARC HUD - Command Center</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --cyan: #00f2ff;
+            --orange: #ffcc00;
+            --rouge: #ff3300;
+            --bg: #0d0d0f;
+            --panel: #16161a;
+        }
+
+        body { background-color: var(--bg); color: #e0e0e0; padding: 20px; font-family: 'Segoe UI', sans-serif; }
+        
+        /* Panel de contrôle */
+        .card { background-color: var(--panel); border: 1px solid #333; color: white; margin-bottom: 20px; border-radius: 8px; }
+        .card-header { border-bottom: 1px solid #333; background: rgba(255,255,255,0.03); font-weight: bold; color: var(--cyan); }
+
+        /* Formulaire & Inputs */
+        .form-control, .form-select { background-color: #000; border: 1px solid #444; color: white; border-radius: 4px; }
+        .form-control:focus { border-color: var(--cyan); box-shadow: 0 0 8px rgba(0, 242, 255, 0.2); background: #050505; color: white; }
+
+        /* Table */
+        .table { color: #d0d0d5; vertical-align: middle; border-color: #2a2a2e; }
+        .table-hover tbody tr:hover { background-color: rgba(255,255,255,0.02); }
+        .img-preview { width: 45px; height: 45px; object-fit: contain; background: #000; border-radius: 4px; padding: 2px; }
+
+        /* Filtres et Recherche */
+        .search-box { position: relative; flex-grow: 1; }
+        .search-box input { padding-left: 40px; border-radius: 6px; border: 1px solid var(--cyan); }
+        .search-icon { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--cyan); }
+        
+        .btn-filter { border: 1px solid #444; background: #1a1a1e; color: #aaa; font-size: 12px; font-weight: bold; transition: 0.2s; }
+        .btn-filter:hover, .btn-filter.active { border-color: var(--cyan); color: var(--cyan); background: rgba(0, 242, 255, 0.05); }
+
+        /* Boutons de quantité */
+        .btn-qty { 
+            width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center;
+            background: #222; border: 1px solid #444; color: white; border-radius: 4px; font-weight: bold;
+        }
+        .btn-qty:hover { border-color: var(--cyan); color: var(--cyan); }
+        .val-display { display: inline-block; min-width: 35px; text-align: center; font-family: monospace; font-size: 16px; }
+
+        .badge-cat { font-size: 10px; letter-spacing: 1px; padding: 4px 8px; }
+    </style>
+</head>
+<body>
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-uppercase m-0" style="color: var(--cyan); letter-spacing: 2px;">🛠 Command Center</h2>
+        <div class="badge bg-dark border border-secondary text-secondary">v2.0 Stable</div>
+    </div>
+
+    <div class="card shadow">
+        <div class="card-body">
+            <form id="form-objet" class="row g-3 align-items-end">
+                <input type="hidden" id="edit-id">
+                <input type="hidden" id="img-path">
+                
+                <div class="col-md-3">
+                    <label class="small text-secondary mb-1">DÉSIGNATION</label>
+                    <input type="text" id="nom" class="form-control" placeholder="Nom de l'unité..." required>
+                </div>
+                <div class="col-md-2">
+                    <label class="small text-secondary mb-1">CATÉGORIE</label>
+                    <select id="cat" class="form-select">
+                        <option value="ARMES">ARMES</option>
+                        <option value="OBJETS" selected>OBJETS</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="small text-secondary mb-1">IMAGE PNG</label>
+                    <input type="file" id="file-selector" class="form-control">
+                </div>
+                <div class="col-md-1">
+                    <label class="small text-secondary mb-1">BUT</label>
+                    <input type="number" id="requis" class="form-control" value="1" min="1">
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" id="btn-submit" class="btn btn-info w-100 fw-bold">AJOUTER</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="d-flex gap-2 mb-3 align-items-center">
+        <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="search-bar" class="form-control" placeholder="Rechercher par nom ou catégorie..." onkeyup="processFilters()">
+        </div>
+        
+        <div class="btn-group">
+            <button class="btn btn-filter active" onclick="setFilter('ALL', this)">TOUT</button>
+            <button class="btn btn-filter" onclick="setFilter('ARMES', this)">ARMES</button>
+            <button class="btn btn-filter" onclick="setFilter('OBJETS', this)">OBJETS</button>
+            <button class="btn btn-filter" onclick="setFilter('KILLS', this)">KILLS</button>
+        </div>
+
+        <button class="btn btn-filter" onclick="sortByStock()" title="Trier par progression">📊 TRI STOCK</button>
+    </div>
+
+    <div class="card shadow">
+        <div class="table-responsive">
+            <table class="table table-dark table-hover mb-0 text-center">
+                <thead class="small text-secondary text-uppercase">
+                    <tr>
+                        <th class="text-start" style="width: 60px;">Visuel</th>
+                        <th class="text-start">Nom</th>
+                        <th>Type</th>
+                        <th>Objectif (BUT)</th>
+                        <th>Stock Actuel</th>
+                        <th>État</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="liste"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    const API = "http://127.0.0.1:5000";
+    let catalogue = [];
+    let currentFilter = 'ALL';
+    let sortDirection = 1;
+
+    async function charger() {
+        try {
+            const r = await fetch(`${API}/data`);
+            catalogue = await r.json();
+            processFilters();
+        } catch (e) { console.error("Liaison perdue avec le serveur."); }
+    }
+
+    async function sauvegarder() {
+        await fetch(`${API}/save`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(catalogue)
+        });
+        processFilters();
+    }
+
+    function setFilter(filter, btn) {
+        currentFilter = filter;
+        document.querySelectorAll('.btn-filter').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        processFilters();
+    }
+
+    function sortByStock() {
+        sortDirection *= -1;
+        catalogue.sort((a, b) => {
+            const progA = a.requis > 0 ? a.actuel / a.requis : 0;
+            const progB = b.requis > 0 ? b.actuel / b.requis : 0;
+            return (progA - progB) * sortDirection;
+        });
+        processFilters();
+    }
+
+    function processFilters() {
+        const searchTerm = document.getElementById('search-bar').value.toLowerCase();
+        const tbody = document.getElementById('liste');
+        tbody.innerHTML = '';
+
+        const filtered = catalogue.filter(obj => {
+            const matchSearch = obj.nom.toLowerCase().includes(searchTerm) || obj.cat.toLowerCase().includes(searchTerm);
+            const matchCat = (currentFilter === 'ALL') || (obj.cat === currentFilter);
+            return matchSearch && matchCat;
+        });
+
+        filtered.forEach(obj => {
+            const isKill = obj.cat === "KILLS";
+            const isArme = obj.cat === "ARMES";
+            
+            tbody.innerHTML += `
+                <tr>
+                    <td class="text-start"><img src="${obj.img}" class="img-preview" onerror="this.src='assets/images/placeholder.png'"></td>
+                    <td class="text-start fw-bold text-white">${obj.nom}</td>
+                    <td><span class="badge badge-cat ${isKill ? 'bg-danger' : 'bg-dark border border-secondary'}">${obj.cat}</span></td>
+                    <td>
+                        ${(isKill || isArme) ? '-' : `
+                            <button class="btn-qty" onclick="mod('${obj.id}','requis',-1)">-</button>
+                            <span class="val-display text-warning">${obj.requis}</span>
+                            <button class="btn-qty" onclick="mod('${obj.id}','requis',1)">+</button>
+                        `}
+                    </td>
+                    <td>
+                        <button class="btn-qty" onclick="mod('${obj.id}','actuel',-1)">-</button>
+                        <span class="val-display" style="color:var(--cyan)">${obj.actuel}</span>
+                        <button class="btn-qty" onclick="mod('${obj.id}','actuel',1)">+</button>
+                    </td>
+                    <td>
+                        <button onclick="toggle('${obj.id}')" class="btn btn-sm ${obj.actif ? 'btn-success' : 'btn-danger'} opacity-75" style="font-size:10px">
+                            ${obj.actif ? 'ACTIF' : 'OFF'}
+                        </button>
+                    </td>
+                    <td class="text-end">
+                        <button onclick="editObject('${obj.id}')" class="btn btn-sm btn-outline-warning p-1" title="Éditer">✏️</button>
+                        ${isKill ? '' : `<button onclick="suppr('${obj.id}')" class="btn btn-sm btn-outline-danger p-1" title="Supprimer">🗑️</button>`}
+                    </td>
+                </tr>
+            `;
+        });
+    }
+
+    async function mod(id, field, delta) {
+        const item = catalogue.find(o => o.id == id);
+        if(item) {
+            item[field] = Math.max(0, item[field] + delta);
+            if(field === 'requis' && item[field] < 1) item[field] = 1;
+            await sauvegarder();
+        }
+    }
+
+    async function toggle(id) {
+        const item = catalogue.find(o => o.id == id);
+        if(item) { item.actif = !item.actif; await sauvegarder(); }
+    }
+
+    async function suppr(id) {
+        if(confirm("Supprimer définitivement cet élément ?")) {
+            catalogue = catalogue.filter(o => o.id != id);
+            await sauvegarder();
+        }
+    }
+
+    function editObject(id) {
+        const obj = catalogue.find(o => o.id == id);
+        document.getElementById('edit-id').value = obj.id;
+        document.getElementById('nom').value = obj.nom;
+        document.getElementById('cat').value = obj.cat;
+        document.getElementById('requis').value = obj.requis;
+        document.getElementById('img-path').value = obj.img;
+        document.getElementById('btn-submit').innerText = "METTRE À JOUR";
+        window.scrollTo(0,0);
+    }
+
+    document.getElementById('form-objet').onsubmit = async (e) => {
+        e.preventDefault();
+        const idEdit = document.getElementById('edit-id').value;
+        const data = {
+            nom: document.getElementById('nom').value,
+            cat: document.getElementById('cat').value,
+            requis: parseInt(document.getElementById('requis').value),
+            img: document.getElementById('img-path').value || "assets/images/placeholder.png"
+        };
+
+        if(idEdit) {
+            const idx = catalogue.findIndex(o => o.id == idEdit);
+            catalogue[idx] = {...catalogue[idx], ...data};
+        } else {
+            catalogue.push({ id: Date.now(), ...data, actuel: 0, actif: true });
+        }
+        await sauvegarder();
+        e.target.reset();
+        document.getElementById('edit-id').value = "";
+        document.getElementById('btn-submit').innerText = "AJOUTER";
+    };
+
+    document.getElementById('file-selector').onchange = (e) => {
+        if(e.target.files[0]) document.getElementById('img-path').value = "assets/images/" + e.target.files[0].name;
+    };
+
+    window.onload = charger;
+</script>
+</body>
+</html>

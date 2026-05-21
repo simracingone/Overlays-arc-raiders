@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        :root {
+            --cyan: #00f2ff;
+            --vert: #00ff88;
+            --orange: #ffcc00;
+            --rouge: #ff3300;
+            --texte: #ffffff;
+            --bg-banniere: rgba(10, 10, 12, 0.9);
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            width: 100vw; height: 100vh;
+            overflow: hidden;
+            background: transparent !important;
+            font-family: 'Segoe UI', sans-serif;
+            user-select: none;
+        }
+
+        #overlay { position: relative; width: 100%; height: 100%; }
+
+        /* NOTIFICATION CENTRALE */
+        #notif-centrale {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.9);
+            border: 2px solid var(--orange);
+            color: white;
+            padding: 20px 40px;
+            text-align: center;
+            border-radius: 4px;
+            display: none;
+            z-index: 10000;
+            pointer-events: none;
+        }
+
+        /* ZONES HAUTES */
+        #zone-armes { position: absolute; top: 30px; left: 30px; display: flex; gap: 25px; transition: opacity 0.4s; }
+        #zone-objets { 
+            position: absolute; top: 30px; right: 30px; 
+            display: grid; grid-template-columns: repeat(3, 80px); 
+            gap: 30px 20px; transition: opacity 0.4s; direction: rtl; 
+        }
+        #zone-objets > div { direction: ltr; }
+
+        /* BANNIÈRE DOUBLE KILLS (BAS CENTRE) */
+        #zone-kills { 
+            position: absolute; 
+            bottom: 40px; 
+            left: 50%; 
+            transform: translateX(-50%); 
+            display: flex; 
+            gap: 40px; 
+            align-items: center; 
+            transition: opacity 0.4s;
+            background: var(--bg-banniere);
+            border: 1.5px solid rgba(255, 51, 0, 0.3);
+            padding: 10px 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6), inset 0 0 15px rgba(255, 51, 0, 0.05);
+        }
+
+        /* STYLE DES TUILES STANDARD (80x80) */
+        .tuile {
+            position: relative;
+            width: 80px; height: 80px;
+            display: flex; align-items: center; justify-content: center;
+            pointer-events: none;
+        }
+
+        .img-item { width: 70px; height: 70px; object-fit: contain; pointer-events: none; }
+
+        .nom {
+            position: absolute;
+            bottom: -18px; left: 50%;
+            transform: translateX(-50%);
+            font-size: 10px; color: var(--texte);
+            font-weight: 600; white-space: nowrap;
+            text-shadow: 2px 2px 3px #000;
+            background: rgba(0,0,0,0.5);
+            padding: 1px 5px; border-radius: 3px;
+        }
+
+        /* COMPTEURS STANDARD */
+        .compteur, .objectif { pointer-events: auto; cursor: pointer; z-index: 999; }
+
+        .compteur {
+            position: absolute;
+            top: -5px; right: -5px;
+            font-size: 16px; color: var(--cyan);
+            font-weight: 900; background: rgba(0, 0, 0, 0.85);
+            width: 28px; height: 28px;
+            display: flex; align-items: center; justify-content: center;
+            border: 1.5px solid var(--cyan);
+            border-radius: 5px;
+        }
+
+        .objectif {
+            position: absolute;
+            bottom: -2px; right: -4px;
+            font-size: 9px; color: black;
+            font-weight: 900; background: var(--orange);
+            padding: 1px 5px; border-radius: 3px;
+            border: 1px solid #fff;
+        }
+
+        /* BLOCS KILLS DANS LA BANNIÈRE */
+        .tuile-kills { 
+            width: auto; 
+            height: 50px; 
+            display: flex; 
+            align-items: center; 
+            flex-direction: row; 
+            gap: 12px;
+        }
+        
+        .tuile-kills .img-item { width: 40px; height: 40px; }
+        
+        .compteur-box {
+            position: relative;
+            width: auto; min-width: 45px; padding: 2px 12px;
+            font-size: 26px; font-weight: 900;
+            background: rgba(0, 0, 0, 0.5);
+            height: 38px;
+            display: flex; align-items: center; justify-content: center;
+            border: 1.5px solid transparent;
+            border-radius: 6px;
+            pointer-events: auto; cursor: pointer; z-index: 999;
+        }
+
+        /* Thèmes de couleur pour la bannière */
+        .kill-session .compteur-box { color: var(--rouge); border-color: var(--rouge); }
+        .kill-session .nom { bottom: -22px; color: var(--rouge); font-size: 11px; letter-spacing: 1px; }
+
+        .kill-record .compteur-box { color: var(--orange); border-color: var(--orange); }
+        .kill-record .nom { bottom: -22px; color: var(--orange); font-size: 11px; letter-spacing: 1px; }
+
+        /* ÉTATS */
+        .fini .compteur { color: var(--vert); border-color: var(--vert); box-shadow: 0 0 8px var(--vert); }
+        .edit-mode .compteur { box-shadow: 0 0 10px var(--cyan); border-width: 2px; }
+        .edit-mode .compteur-box { box-shadow: 0 0 10px rgba(255, 51, 0, 0.5); }
+    </style>
+</head>
+<body>
+    
+    <div id="notif-centrale"><h2 id="notif-titre"></h2><p id="notif-desc"></p></div>
+    
+    <div id="overlay">
+        <div id="zone-armes"></div>
+        <div id="zone-objets"></div>
+        <div id="zone-kills"></div>
+    </div>
+
+    <script>
+        const { ipcRenderer } = require('electron');
+        const API = "http://127.0.0.1:5000";
+        let catalogueLocal = [];
+
+        ipcRenderer.on('toggle-mode', (event, interactif) => {
+            const notif = document.getElementById('notif-centrale');
+            document.getElementById('notif-titre').innerText = interactif ? "MODE ÉDITION : ON" : "MODE ÉDITION : OFF";
+            document.getElementById('notif-titre').style.color = interactif ? "var(--orange)" : "var(--vert)";
+            document.getElementById('notif-desc').innerText = interactif ? "Souris activée" : "Focus rendu au jeu";
+            document.body.classList.toggle('edit-mode', interactif);
+            notif.style.display = 'block';
+            setTimeout(() => { notif.style.display = 'none'; }, 2000);
+        });
+
+        ipcRenderer.on('toggle-zone', (event, zoneId) => {
+            const el = document.getElementById(zoneId);
+            const isHidden = el.style.opacity === '0';
+            el.style.opacity = isHidden ? '1' : '0';
+            const notif = document.getElementById('notif-centrale');
+            document.getElementById('notif-titre').innerText = zoneId.split('-')[1].toUpperCase();
+            document.getElementById('notif-desc').innerText = isHidden ? "AFFICHÉ" : "MASQUÉ";
+            notif.style.display = 'block';
+            setTimeout(() => { notif.style.display = 'none'; }, 2000);
+        });
+
+        async function modifier(id, champ, delta) {
+            const item = catalogueLocal.find(o => o.id == id);
+            if(item) {
+                item[champ] = Math.max(0, item[champ] + delta);
+                await fetch(`${API}/save`, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(catalogueLocal) });
+                render();
+            }
+        }
+
+        async function charger() {
+            try {
+                const r = await fetch(`${API}/data`);
+                catalogueLocal = await r.json();
+                render();
+            } catch(e) {}
+        }
+
+        function render() {
+            const zA = document.getElementById('zone-armes');
+            const zO = document.getElementById('zone-objets');
+            const zK = document.getElementById('zone-kills');
+            zA.innerHTML = ''; zO.innerHTML = ''; zK.innerHTML = '';
+
+            catalogueLocal.forEach(obj => {
+                // CORRECTION : Si c'est l'ID des kills, on ignore l'état "actif" ou la catégorie pour forcer l'affichage en bas
+                if (obj.id === "kills-global") {
+                    
+                    // 1. BLOC KILLS DE LA SESSION
+                    const tuileSession = document.createElement('div');
+                    tuileSession.className = "tuile tuile-kills kill-session";
+                    tuileSession.innerHTML = `
+                        <img src="${obj.img}" class="img-item" onerror="this.src='assets/images/placeholder.png'">
+                        <div class="nom">KILLS</div>
+                        <div class="compteur-box" onclick="modifier('${obj.id}', 'actuel', 1)" oncontextmenu="modifier('${obj.id}', 'actuel', -1); return false;">
+                            ${obj.actuel}
+                        </div>
+                    `;
+                    zK.appendChild(tuileSession);
+
+                    // 2. BLOC RECORD (Utilise la valeur 'requis')
+                    const tuileRecord = document.createElement('div');
+                    tuileRecord.className = "tuile tuile-kills kill-record";
+                    tuileRecord.innerHTML = `
+                        <img src="assets/images/record.png" class="img-item" onerror="this.src='${obj.img}'">
+                        <div class="nom">RECORD</div>
+                        <div class="compteur-box" onclick="modifier('${obj.id}', 'requis', 1)" oncontextmenu="modifier('${obj.id}', 'requis', -1); return false;">
+                            ${obj.requis}
+                        </div>
+                    `;
+                    zK.appendChild(tuileRecord);
+
+                } else {
+                    // ARMES ET OBJETS CLASSIQUES
+                    if(!obj.actif) return; // Ne filtre que les objets normaux s'ils sont désactivés
+                    
+                    const tuile = document.createElement('div');
+                    const isArme = (obj.cat === "ARMES");
+                    const isFini = (obj.actuel >= obj.requis && obj.requis > 0);
+                    
+                    tuile.className = `tuile ${isFini ? 'fini' : ''}`;
+                    tuile.innerHTML = `
+                        <img src="${obj.img}" class="img-item" onerror="this.src='assets/images/placeholder.png'">
+                        <div class="nom">${obj.nom}</div>
+                        <div class="compteur" onclick="modifier('${obj.id}', 'actuel', 1)" oncontextmenu="modifier('${obj.id}', 'actuel', -1); return false;">${obj.actuel}</div>
+                        ${!isArme ? `<div class="objectif" onclick="modifier('${obj.id}', 'requis', 1)" oncontextmenu="modifier('${obj.id}', 'requis', -1); return false;">${obj.requis}</div>` : ''}
+                    `;
+                    if(isArme) zA.appendChild(tuile); else zO.appendChild(tuile);
+                }
+            });
+        }
+        setInterval(charger, 3000);
+        charger();
+    </script>
+</body>
+</html>
